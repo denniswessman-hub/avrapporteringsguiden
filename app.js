@@ -26,7 +26,7 @@
     <section aria-labelledby="part-heading"><div class="section-top"><h2 id="part-heading">Ett dokument i taget</h2><a href="#mallar">Gå till alla mallar →</a></div><div class="part-grid">${data.pages.filter(p=>p.kind==='part').map(p=>`<a class="part-card" href="#${p.id}"><span class="num">0${p.number}</span><div><strong>${esc(p.title)}</strong><small>${esc(({fritext:'Håll anmälan kort.', 'daf-text':'Grund och händelse har olika uppgifter.','portal-text':'Det som var känt före beslutet.',pm:'Kronologi, dåtid och rätt avsändare.',tidslista:'En tid, en bestämd händelse.',platser:'Varje plats har en egen roll.',forhor:'Formalia med stöd i caset.'})[p.id])}</small></div>${icon}</a>`).join('')}</div></section>
     <div class="home-bottom"><section class="callout"><div class="eyebrow">Träna på skillnaderna</div><h3>Tre minifall, konkret återkoppling</h3><p>Öva på senare fynd, saknade tider och valet av handlingar. Alla exempel är fiktiva.</p><a href="#ovningar">Öppna övningarna →</a></section><section class="callout soft"><div class="eyebrow">Om den här versionen</div><h3>Granska dina texter lokalt</h3><p>Lägg in ett originalcase och dina handlingar. Jämför utvalda sakuppgifter och välj bland avgränsade textförslag. Ingen AI-tjänst är ansluten.</p><a href="#granska">Öppna textgranskaren →</a></section></div>`;
   }
-  function templateHTML(s,key){return `<div class="template"><div class="template-header"><span>MALL · ersätt hakparenteserna med belagda uppgifter</span><div class="template-buttons"><button data-copy="${esc(key)}" aria-label="Kopiera ${esc(s.title)}">Kopiera mall</button><button data-download-template="${esc(key)}" aria-label="Spara ${esc(s.title)} som text">Spara text</button></div></div><pre>${esc(s.text)}</pre></div><p class="template-note">Mallen är ett skrivstöd. Utelämna moment som inte är aktuella och markera saknat underlag.</p>`;}
+  function templateHTML(s,key){return `<div class="template"><div class="template-header"><span>MALL · ersätt hakparenteserna med belagda uppgifter</span><div class="template-buttons"><button data-copy="${esc(key)}" aria-label="Kopiera mall ${esc(s.title)}">Kopiera mall</button><button data-download-template="${esc(key)}" aria-label="Spara text för ${esc(s.title)}">Spara text</button></div></div><pre>${esc(s.text)}</pre></div><p class="template-note">Mallen är ett skrivstöd. Utelämna moment som inte är aktuella och markera saknat underlag.</p>`;}
   function sourceList(){return `<ol class="source-list">${data.sources.map(s=>`<li id="source-${esc(s.id)}"><h3><span class="id">${esc(s.id)}</span>${esc(s.title)}</h3><p>${esc(s.type)} · ${esc(s.date)}</p><p>${esc(s.note)}</p>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Öppna primärkällan ↗</a>`:'<span class="chip">Lokalt källunderlag</span>'}</li>`).join('')}</ol>`;}
   function sectionHTML(s,index,pageid){
     const id=`avsnitt-${index}`;
@@ -61,7 +61,7 @@
   function renderSearch(){return `<div class="eyebrow">Hitta i manualen</div><h1 tabindex="-1">Sök i innehållet</h1><p class="lead">Sök bland arbetsgångar, dokumentdelar, mallar och regler.</p><div class="filters" role="group" aria-label="Filtrera sökträffar">${['alla','flow','part','template','rule','guide'].map(k=>`<button data-filter="${k}" aria-pressed="${searchFilter===k}">${({alla:'Alla',flow:'Arbetsgångar',part:'Dokumentdelar',template:'Mallar',rule:'Regler',guide:'Stöd'})[k]}</button>`).join('')}</div><div id="results">${resultsHTML()}</div>`;}
   function route(){
     let hash=location.hash.slice(1)||'start';
-    if(hash==='main'){main.focus();return;}
+    if(hash==='main') hash='start';
     window.ReviewUI?.unmount();
     current=hash;
     const p=pageMap.get(hash);
@@ -88,6 +88,7 @@
   function beforePrint(){printState=[...main.querySelectorAll('details')].map(d=>[d,d.open]);printState.forEach(([d])=>d.open=true);}
   function afterPrint(){printState.forEach(([d,open])=>d.open=open);printState=[];}
   addEventListener('beforeprint',beforePrint);addEventListener('afterprint',afterPrint);
+  $('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();main.scrollIntoView();});
   $('#search-form').addEventListener('submit',e=>{e.preventDefault();searchText=$('#search').value;if(current==='sok')$('#results').innerHTML=resultsHTML();else location.hash='sok';});
   $('#search').addEventListener('input',()=>{searchText=$('#search').value;if(current==='sok')$('#results').innerHTML=resultsHTML();});
   $('#menu-toggle').addEventListener('click',()=>{const open=$('#navigation').classList.toggle('open');$('#menu-toggle').setAttribute('aria-expanded',String(open));$('#menu-toggle').innerHTML=(open?'Stäng meny':'Visa meny')+' <span aria-hidden="true">☰</span>';});
